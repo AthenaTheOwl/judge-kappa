@@ -55,6 +55,11 @@ judge-kappa report
 verdict: fit to grade
 ```
 
+The position check uses every item in the first run. If just one of 20
+items receives a swapped verdict and it agrees, the rate is still 19/20.
+The report counts the 19 missing verdicts separately from observed flips.
+The JSON fields `missing_items` and `flipped_items` identify each group.
+
 ## How sure the kappa is
 
 Each kappa comes with a 95% confidence interval and its n: a percentile bootstrap over items, 2000 resamples, seed 0, so the same files give the same interval. Both examples above have intervals that span their threshold: the interval of the judge that failed reaches 0.639, above the 0.6 bar, and the interval of the judge that passed reaches down to 0.574, below it. The gate still reads the point estimate; the interval tells you how much a pass or fail on this gold set is worth. `--resamples N` and `--seed S` change the bootstrap, and `--resamples 0` turns it off ([DEC-JK-004](decisions/DEC-JK-004-bootstrap-interval-for-kappa.md)).

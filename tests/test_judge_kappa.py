@@ -107,6 +107,31 @@ def test_flip_rate_translates_swapped_labels():
     assert (flip.flips, flip.flipped_items) == (1, ["2"])
 
 
+@pytest.mark.parametrize(("rows", "missing", "flips"), [
+    ("p01,B\nextra,A\n", 19, 0),
+    ("p01,A\nextra,A\n", 19, 1),
+    ("extra,A\n", 20, 0),
+    ("", 20, 0),
+])
+def test_partial_swapped_run_keeps_first_run_denominator(tmp_path, capsys, rows, missing, flips):
+    pw = EX / "pairwise"
+    swapped = tmp_path / "swapped.csv"
+    swapped.write_text("item_id,label\n" + rows, encoding="utf-8")
+    args = [str(pw / "gold.csv"), str(pw / "run1.csv"), "--swapped", str(swapped), "--resamples", "0"]
+    assert main(args + ["--json"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    check = report["checks"][-1]
+    assert report["status"] == "fail" and check["check"] == "position_flip_rate"
+    assert (check["n"], check["value"], check["missing"], check["flips"]) == (20, (missing + flips) / 20, missing, flips)
+    first = read_labels(pw / "run1.csv")
+    assert check["missing_items"] == sorted(first.keys() - read_labels(swapped, allow_empty=True).keys())
+    assert check["flipped_items"] == (["p01"] if flips else [])
+    assert main(args) == 1
+    out = capsys.readouterr().out
+    assert f"n=20  missing={missing}  flips={flips}" in out
+    assert "verdict: not fit to grade" in out
+
+
 def test_cli_exit_codes(tmp_path, capsys):
     assert main([str(EX / "textbook/gold.csv"), str(EX / "textbook/judge.csv")]) == 1
     pairwise = [str(EX / "pairwise/gold.csv"), str(EX / "pairwise/run1.csv"),

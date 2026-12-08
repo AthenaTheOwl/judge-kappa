@@ -13,7 +13,7 @@ MISSING = "<missing>"
 UNDEFINED_NOTE = "kappa undefined: both label sets use one label throughout, so chance agreement is 1 and kappa is 0/0"
 
 
-def read_labels(path: str | Path) -> dict[str, str]:
+def read_labels(path: str | Path, *, allow_empty: bool = False) -> dict[str, str]:
     """Read a CSV with `item_id,label` columns into {item_id: label}."""
     with open(path, newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
@@ -25,7 +25,7 @@ def read_labels(path: str | Path) -> dict[str, str]:
             if item in labels:
                 raise ValueError(f"{path}: duplicate item_id {item!r}")
             labels[item] = row["label"].strip()
-    if not labels:
+    if not labels and not allow_empty:
         raise ValueError(f"{path}: no rows")
     return labels
 
@@ -139,6 +139,7 @@ class FlipRate:
     flips: int
     rate: float
     flipped_items: list[str] = field(default_factory=list)
+    missing_items: list[str] = field(default_factory=list)
 
 
 def position_flip_rate(first: dict[str, str], swapped: dict[str, str], swap_map: dict[str, str]) -> FlipRate:
@@ -146,13 +147,14 @@ def position_flip_rate(first: dict[str, str], swapped: dict[str, str], swap_map:
 
     `swapped` holds verdicts from the run with answer positions exchanged, in that
     run's own terms; `swap_map` translates them back (for pairwise A/B, 'A=B,B=A').
-    Items missing from either run are skipped.
+    The first run fixes the cohort. A missing swapped verdict counts against
+    the gate and is reported separately from a verdict that changed.
     """
-    items = sorted(set(first) & set(swapped))
-    if not items:
-        raise ValueError("no items in common between the first run and the swapped run")
-    flipped = [i for i in items if swap_map.get(swapped[i], swapped[i]) != first[i]]
-    return FlipRate(len(items), len(flipped), len(flipped) / len(items), flipped)
+    if not first:
+        raise ValueError("no verdicts in the first run")
+    missing = sorted(first.keys() - swapped.keys())
+    flipped = sorted(i for i in first.keys() & swapped.keys() if swap_map.get(swapped[i], swapped[i]) != first[i])
+    return FlipRate(len(first), len(flipped), (len(flipped) + len(missing)) / len(first), flipped, missing)
 
 
 @dataclass

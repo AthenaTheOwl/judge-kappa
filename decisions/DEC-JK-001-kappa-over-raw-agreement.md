@@ -22,6 +22,8 @@ The gate is Cohen's kappa against gold, plus test-retest kappa and the position-
 
 ## Evidence
 
+The position check uses the first run as its reference. Its numerator is observed flips plus missing swapped verdicts, and its denominator is the number of first-run items. Swapped-only items have no original verdict to compare. The report lists missing and flipped item IDs separately.
+
 `examples/textbook/` reproduces the standard worked example (po 0.70, pe 0.50, kappa 0.40), pinned in `tests/test_judge_kappa.py`.
 
 ## Rollback

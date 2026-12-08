@@ -70,8 +70,9 @@ def run(args: argparse.Namespace) -> tuple[dict, bool]:
         check("test_retest_kappa", retest.kappa, ">=", args.min_retest, n=retest.n, observed=round(retest.observed, 4),
               missing=retest.missing, note=retest.note, ci=interval(first, retests[0]))
     if args.swapped:
-        flip = position_flip_rate(first, read_labels(args.swapped), parse_swap_map(args.swap_map))
-        check("position_flip_rate", flip.rate, "<=", args.max_flip, n=flip.n, flips=flip.flips, flipped_items=flip.flipped_items)
+        flip = position_flip_rate(first, read_labels(args.swapped, allow_empty=True), parse_swap_map(args.swap_map))
+        check("position_flip_rate", flip.rate, "<=", args.max_flip, n=flip.n, flips=flip.flips,
+              flipped_items=flip.flipped_items, missing=len(flip.missing_items), missing_items=flip.missing_items)
     if retests and (len(retests) > 1 or args.positive):
         stab = run_stability([first] + retests, args.positive)
         report["stability"] = {"runs": stab.runs, "n": stab.n, "verdict_move_rate": round(stab.move_rate, 4),
