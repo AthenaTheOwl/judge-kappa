@@ -24,6 +24,12 @@ the human labels.
 
 ## Try it
 
+On the 100 released LLMBar Natural pairs, the saved GPT-4 Vanilla judge agreed
+with the published preference 95 times and changed its selection five times
+when answer positions were reversed. This repository computes kappa 0.898
+from the published item labels. The example explains the difference from the
+upstream summary and includes the exact command. [LLMBar Natural results and sources](examples/llmbar_natural/README.md)
+
 ```bash
 python -m pip install -e .
 judge-kappa examples/textbook/gold.csv examples/textbook/judge.csv
