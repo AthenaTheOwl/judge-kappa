@@ -234,3 +234,33 @@ def test_report_states_interval_and_n_without_changing_the_gate(capsys):
     assert "CI [" not in capsys.readouterr().out
     assert main(cmd + ["--resamples", "-1"]) == 2
     capsys.readouterr()
+
+
+def test_review_keeps_retests_misses_and_normalized_swaps_separate(tmp_path, capsys):
+    def labels(name, lines):
+        path = tmp_path / name
+        path.write_text("item_id,label\n" + lines, encoding="utf-8")
+        return str(path)
+
+    args = [labels("gold", "x,A\ny,B\nz,A\n"), labels("judge", "x,B\ny,B\n"),
+            "--retest", labels("again", "x,A\ny,B\n"), "--retest", labels("third", "y,B\n"),
+            "--swapped", labels("reversed", "x,B\ny,A\n"), "--resamples", "0"]
+    code = main(args + ["--json"])
+    plain = json.loads(capsys.readouterr().out)
+    assert main(args + ["--review", "--json"]) == code
+    report = json.loads(capsys.readouterr().out)
+    x, z = report.pop("review")
+    assert report == plain
+    assert x["item_id"] == "x" and x["swap_in_original_order"] == "A"
+    assert x["retests"] == ["A", None]
+    assert x["reasons"] == ["disagrees with gold", "changed on retest 1", "missing retest 2", "position flip"]
+    assert z["reasons"] == ["missing judge"] and z["judge"] is None
+    assert main(args + ["--review"]) == code
+    assert "2 flagged items" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("row", ["x", ",B", "x,  ", "x,<missing>"])
+def test_invalid_label_is_a_bad_input(tmp_path, row):
+    path = tmp_path / "broken.csv"
+    path.write_text("item_id,label\n" + row + "\n")
+    assert main([str(path), str(path)]) == 2

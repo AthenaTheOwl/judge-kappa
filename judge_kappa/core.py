@@ -21,10 +21,14 @@ def read_labels(path: str | Path, *, allow_empty: bool = False) -> dict[str, str
             raise ValueError(f"{path}: needs item_id and label columns")
         labels: dict[str, str] = {}
         for row in reader:
-            item = row["item_id"].strip()
+            item = (row["item_id"] or "").strip()
+            label = (row["label"] or "").strip()
+            if not item or not label or label == MISSING:
+                raise ValueError(f"{path}:{reader.line_num}: expected an item_id and a nonempty label "
+                                 f"({MISSING} is reserved for absence)")
             if item in labels:
                 raise ValueError(f"{path}: duplicate item_id {item!r}")
-            labels[item] = row["label"].strip()
+            labels[item] = label
     if not labels and not allow_empty:
         raise ValueError(f"{path}: no rows")
     return labels

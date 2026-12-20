@@ -2,6 +2,21 @@
 
 An LLM judge agreed with the human labels 70 percent of the time. That sounds like a grader. Corrected for the agreement two coin-flippers would reach on the same label mix, it is a kappa of 0.40, and this tool says no.
 
+## Which five?
+
+The [saved LLMBar run](examples/llmbar_natural/) disagreed with the human
+on five pairs. Swapping the answers changed five choices. Only three pairs
+appear on both lists. That leaves seven to read.
+
+```bash
+python -m judge_kappa examples/llmbar_natural/gold.csv examples/llmbar_natural/judge.csv --swapped examples/llmbar_natural/swapped.csv --review
+```
+
+Try `natural-046` first. The judge picked the same wrong answer in both orders.
+On `natural-071` it started right and switched. Add `--json` to export the rows
+for review. Missing labels stay separate from observed changes. The option
+leaves the thresholds and exit code alone.
+
 ## What it does
 
 Before a model grades anything, three questions decide whether its grades mean something:
