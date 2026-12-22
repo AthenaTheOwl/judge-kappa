@@ -1,4 +1,4 @@
-# DEC-JK-004 — report a bootstrap interval beside each kappa
+# DEC-JK-004: report a bootstrap interval beside each kappa
 
 ## Status
 

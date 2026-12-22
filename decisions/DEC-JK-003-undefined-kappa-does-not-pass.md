@@ -1,4 +1,4 @@
-# DEC-JK-003 — an undefined kappa does not pass
+# DEC-JK-003: an undefined kappa does not pass
 
 ## Status
 

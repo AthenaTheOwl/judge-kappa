@@ -1,4 +1,4 @@
-# DEC-JK-001 — gate on chance-corrected agreement, not raw agreement
+# DEC-JK-001: gate on chance-corrected agreement, not raw agreement
 
 ## Status
 

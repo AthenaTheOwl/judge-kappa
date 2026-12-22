@@ -1,4 +1,4 @@
-# DEC-JK-002 — report a detection floor from repeated runs
+# DEC-JK-002: report a detection floor from repeated runs
 
 ## Status
 
