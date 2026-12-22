@@ -1,4 +1,4 @@
-# AGENTS.md — judge-kappa
+# AGENTS.md: judge-kappa
 
 Operating contract for AI agents working in this repo. Conventions match the rest of the AthenaTheOwl portfolio.
 
